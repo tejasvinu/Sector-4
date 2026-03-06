@@ -1,36 +1,107 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Sector 4
 
-## Getting Started
+**F1 Intelligence Dashboard** — A virtual pitwall that ingests live timing from the [OpenF1 API](https://openf1.org), processes it through Next.js, and uses Google Gemini to deliver predictions, strategy recommendations, and technical analysis.
 
-First, run the development server:
+---
+
+## Features
+
+| Feature | Description |
+|---------|-------------|
+| **Memory-Backed Quali Predictor** | Predicts Q3 order from FP1–3 pace and tyre warm-up data. Learns from past mistakes via MongoDB. |
+| **TruePace (Sandbagging Detector)** | Compares cornering vs straight-line speeds to flag teams running heavy fuel or turned-down deployment. |
+| **Pitwall Comms** | Sentiment analysis of team radio transcripts — driver confidence, car issues, MGU-K complaints. |
+| **Overcut/Undercut Assistant** | Tyre degradation modelling and crossover charts with plain-text strategy calls. |
+| **Ghost Lap Narrator** | Compares two drivers’ laps by track distance; Gemini narrates the technical delta breakdown. |
+
+---
+
+## Tech Stack
+
+- **Framework:** Next.js 16 (App Router)
+- **Database:** MongoDB Atlas
+- **AI:** Google Gemini via Vercel AI SDK
+- **Data:** OpenF1 REST API
+- **UI:** Tailwind CSS, shadcn/ui, Recharts
+
+---
+
+## Setup
+
+### Prerequisites
+
+- Node.js 18+
+- MongoDB Atlas cluster
+- [Google AI Studio](https://aistudio.google.com) API key (Gemini)
+
+### Install
+
+```bash
+npm install
+```
+
+### Environment Variables
+
+Create `.env.local`:
+
+```env
+MONGODB_URI=mongodb+srv://...
+GEMINI_API_KEY=...
+# or: GOOGLE_GENERATIVE_AI_API_KEY=...
+```
+
+Optional:
+
+```env
+OPENF1_BASE_URL=https://api.openf1.org/v1
+CRON_SECRET=...   # For /api/ingest cron (Vercel)
+```
+
+### Run
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## API Routes
 
-## Learn More
+| Route | Description |
+|-------|-------------|
+| `/api/health` | Health check and env config status |
+| `/api/ingest` | Cron-triggered session ingestion (hourly) |
+| `/api/predict` | Qualifying prediction endpoint |
 
-To learn more about Next.js, take a look at the following resources:
+---
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Project Structure
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```
+src/
+├── app/           # Next.js App Router (pages, layouts, API)
+├── actions/       # Server actions (ingest, predict, evaluate)
+├── lib/           # OpenF1 client, AI prompts, telemetry utils
+├── models/        # MongoDB schemas (race_weekends, predictions_memory, telemetry_cache)
+└── types/         # TypeScript definitions
+```
 
-## Deploy on Vercel
+---
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Design System
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Sector 4 follows a strict design system combining **Swiss typography** and **kinetic brutalism**. See `design_system.md` and `.agents/rules/project-guide.md` for full specs.
+
+---
+
+## Deploy
+
+Optimized for [Vercel](https://vercel.com). Add the same env vars in project settings. Cron jobs for `/api/ingest` are configured in `vercel.json`.
+
+---
+
+## License
+
+Private. All rights reserved.
